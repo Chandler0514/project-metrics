@@ -1,0 +1,32 @@
+project:
+  name: "ecu_demo_project"
+
+source:
+  extensions: [".c", ".h", ".cc", ".cpp", ".hpp", ".cxx", ".hxx"]
+  exclude_dirs: [".git", ".idea", ".vscode", "build", "out", "dist", "third_party"]
+
+git:
+  enabled: true
+  since_days: 90
+
+metrics:
+  quality: true
+  resource: true
+  traceability: true
+
+thresholds:
+  avg_cyclomatic_complexity: 10
+  max_cyclomatic_complexity: 20
+  max_function_length: 80
+  duplication_ratio: 0.12
+  goto_count: 0
+  magic_number_per_kloc: 30
+  global_variable_count: 30
+  recursive_function_count: 0
+  comment_ratio_min: 0.15
+  rom_bytes_max: 2097152
+  ram_bytes_max: 524288
+
+output:
+  html_theme: "default"
+  include_file_metrics: true

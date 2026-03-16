@@ -1,0 +1,56 @@
+pipeline {
+  agent any
+  options {
+    timestamps()
+  }
+  parameters {
+    string(name: 'SRC_PATH', defaultValue: '.', description: 'Source code path')
+    string(name: 'BUILD_ARTIFACTS_PATH', defaultValue: 'build', description: 'Path to linker map/log artifacts')
+  }
+  stages {
+    stage('Setup Python') {
+      steps {
+        sh '''
+          python3 -m pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
+          python3 -m pip install -U pip
+          python3 -m pip install .
+        '''
+      }
+    }
+    stage('Analyze') {
+      steps {
+        sh '''
+          metrics-tool analyze \
+            --src "${SRC_PATH}" \
+            --git on \
+            --build-artifacts "${BUILD_ARTIFACTS_PATH}" \
+            --config project-metrics.yaml \
+            --output reports/analysis.json
+        '''
+      }
+    }
+    stage('Render HTML') {
+      steps {
+        sh '''
+          metrics-tool report \
+            --input reports/analysis.json \
+            --format html \
+            --out reports
+        '''
+      }
+    }
+  }
+  post {
+    always {
+      archiveArtifacts artifacts: 'reports/**/*', fingerprint: true
+      publishHTML(target: [
+        allowMissing: true,
+        alwaysLinkToLastBuild: true,
+        keepAll: true,
+        reportDir: 'reports',
+        reportFiles: 'report.html',
+        reportName: 'Project Metrics Report'
+      ])
+    }
+  }
+}
